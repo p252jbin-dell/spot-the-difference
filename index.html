@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>雙圖找不同｜紙本找不同生成器</title>
+  <meta name="description" content="模仿紙本學習單風格的互動式找不同生成器：內建節慶、生活、卡通造型 30 個豐富場景，自由切換 10 個或 20 個不同，支援彩色與黑白著色、線上試玩、整本組裝、A4 列印與下載 PDF / PPT / PNG。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="tape">紙本找不同生成器</div>
+        <h1>雙圖找不同</h1>
+        <p class="lead">
+          精選 <strong>30 個原創插畫場景</strong>，涵蓋節慶、生活、卡通造型三大主題。
+          可自由切換 <strong>10 個不同</strong> 或 <strong>20 個不同</strong>、彩色或黑白著色線稿，
+          每次按「換一張」都會重新抽選差異位置，還能直接在右邊畫面試玩，或組裝成整本 A4 學習單印出來。
+        </p>
+        <div class="meta-pills">
+          <span class="pill">✦ 30 組豐富場景</span>
+          <span class="pill">✦ 10 / 20 個差異可切換</span>
+          <span class="pill">✦ 支援 A4 直式 / 橫式</span>
+          <span class="pill">✦ 可免費列印・下載 PDF / PPT / PNG</span>
+        </div>
+      </div>
+
+      <div class="hero" aria-label="主題快速跳轉">
+        <button class="hero-card fest" data-jump="fest" type="button">
+          <div class="hero-thumb" id="hero-fest"></div>
+          <div class="hero-label">
+            <span class="dot"></span>
+            <strong>節慶</strong>
+            <span class="cnt">10 個</span>
+          </div>
+        </button>
+        <button class="hero-card life" data-jump="life" type="button">
+          <div class="hero-thumb" id="hero-life"></div>
+          <div class="hero-label">
+            <span class="dot"></span>
+            <strong>生活</strong>
+            <span class="cnt">10 個</span>
+          </div>
+        </button>
+        <button class="hero-card toon" data-jump="toon" type="button">
+          <div class="hero-thumb" id="hero-toon"></div>
+          <div class="hero-label">
+            <span class="dot"></span>
+            <strong>卡通造型</strong>
+            <span class="cnt">10 個</span>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: Scene Library -->
+      <section class="library" aria-label="選場景">
+        <div class="lib-head">
+          <div>
+            <h2>選場景</h2>
+            <p class="sub">點圖卡可直接預覽；點右上角圓圈可加入「做成一本」清單。</p>
+          </div>
+          <div class="lib-actions">
+            <button id="btn-open-all" class="btn ghost sm" type="button">預覽整本（<span id="lib-sel-count">0</span>）</button>
+            <button id="btn-clear-sel" class="btn ghost sm" type="button">清除勾選</button>
+          </div>
+        </div>
+
+        <div id="catalog"></div>
+      </section>
+
+      <!-- Right: Sticky Preview & Controls Sidebar -->
+      <aside class="sidebar" aria-label="預覽與設定">
+        <!-- Preview Card -->
+        <section class="card preview-card">
+          <div class="tabs" role="tablist">
+            <button id="tab-single" class="tab active" role="tab" aria-selected="true" type="button">看這一張</button>
+            <button id="tab-booklet" class="tab" role="tab" aria-selected="false" type="button">看整本（已選 <span id="tab-sel-count">0</span>）</button>
+          </div>
+
+          <!-- Single sheet view -->
+          <div id="view-single">
+            <div class="pvbox" id="pvbox">
+              <div id="sheet-preview" class="sheet-frame"></div>
+            </div>
+            <div class="play-bar" id="play-bar">
+              <span class="play-status">
+                點擊圖片上的差異處試玩：已找到 <strong id="found-count">0</strong> / <strong id="total-diff-count">10</strong>
+              </span>
+              <button id="btn-reset-play" class="link-btn" type="button">清除標記</button>
+            </div>
+            <div class="action-grid">
+              <button id="btn-shuffle" class="btn primary" type="button">換一張</button>
+              <button id="btn-toggle-ans" class="btn" type="button">看解答</button>
+              <button id="btn-print-one" class="btn" type="button">列印這張</button>
+              <button id="btn-pdf-one" class="btn" type="button">下載 PDF</button>
+              <button id="btn-ppt-one" class="btn" type="button">下載 PPT</button>
+              <button id="btn-png-one" class="btn" type="button">下載圖片</button>
+            </div>
+          </div>
+
+          <!-- Booklet inline view -->
+          <div id="view-booklet" class="hidden">
+            <div class="pvlist" id="pvlist"></div>
+          </div>
+        </section>
+
+        <!-- Settings Card -->
+        <section class="card settings-card">
+          <div class="note" id="live-note">載入中…</div>
+
+          <div class="ctrl">
+            <label>差異數量</label>
+            <div class="seg" data-setting="diffCount">
+              <button type="button" data-val="10" class="on">10 個不同</button>
+              <button type="button" data-val="20">20 個不同</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label>畫面風格</label>
+            <div class="seg" data-setting="style">
+              <button type="button" data-val="color" class="on">彩色溫馨</button>
+              <button type="button" data-val="pastel">柔和粉彩</button>
+              <button type="button" data-val="bw">黑白著色</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label>難度（差異類型）</label>
+            <div class="seg" data-setting="difficulty">
+              <button type="button" data-val="easy">輕鬆</button>
+              <button type="button" data-val="normal" class="on">普通</button>
+              <button type="button" data-val="hard">挑戰</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label>排版方向</label>
+            <div class="seg" data-setting="layout">
+              <button type="button" data-val="portrait" class="on">上下對照（A4直式）</button>
+              <button type="button" data-val="landscape">左右對照（A4橫式）</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label>線條粗細</label>
+            <div class="seg" data-setting="stroke">
+              <button type="button" data-val="thick">粗</button>
+              <button type="button" data-val="medium" class="on">中</button>
+              <button type="button" data-val="thin">細</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <label>紙上要印</label>
+            <div class="checks">
+              <label><input type="checkbox" data-check="showTitle" checked /> 名稱</label>
+              <label><input type="checkbox" data-check="showChecklist" checked /> 找碴清單</label>
+              <label><input type="checkbox" data-check="showTrivia" checked /> 小知識</label>
+              <label><input type="checkbox" data-check="showChat" checked /> 聊一聊</label>
+              <label><input type="checkbox" data-check="showMeta" checked /> 姓名日期</label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Booklet Export Card -->
+        <section class="card booklet-card">
+          <div class="bk-head">
+            <h3>做成一本</h3>
+            <span class="bk-stat">已選 <strong id="bk-count">0</strong> 張・共 <strong id="bk-pages">0</strong> 頁</span>
+          </div>
+
+          <div class="bk-row">
+            <label for="bk-vars">每個場景產生幾種不同版本？</label>
+            <select id="bk-vars">
+              <option value="1" selected>1 種（相同場景出現 1 次）</option>
+              <option value="2">2 種（差異位置不同）</option>
+              <option value="3">3 種（差異位置不同）</option>
+            </select>
+          </div>
+
+          <div class="bk-row checks-col">
+            <label><input type="checkbox" id="bk-ans" checked /> 最後附解答頁</label>
+            <div class="sub-seg" id="bk-ans-per-page-wrap">
+              <span>解答排版：</span>
+              <div class="seg compact" data-setting="ansPerPage">
+                <button type="button" data-val="2" class="on">一頁 2 張（清楚）</button>
+                <button type="button" data-val="4">一頁 4 張（省紙）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-grid compact">
+            <button id="btn-print-book" class="btn primary" type="button">列印</button>
+            <button id="btn-pdf-book" class="btn" type="button">下載 PDF</button>
+            <button id="btn-ppt-book" class="btn" type="button">下載 PPT</button>
+          </div>
+          <p class="hint">
+            提示：列印時建議選擇「邊界：無」與「縮放比例：100%」。選「左右對照」時，系統會自動旋轉為直式 A4 頁面方便整本裝訂。
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Facilitator Tips -->
+    <details class="tips">
+      <summary>帶活動的小提醒（給老師、家長與據點夥伴）</summary>
+      <ol>
+        <li><strong>先看整體再找細節：</strong>開始前可以先請大家猜猜畫面是什麼節慶或生活場景，聊聊裡面的小故事，暖身後更容易專注。</li>
+        <li><strong>依對象調整 10 個或 20 個：</strong>長輩、幼童或暖身活動建議選「10 個不同」＋「彩色溫馨」＋「粗線條」；國小高年級或想要挑戰的人，可以選「20 個不同」＋「挑戰難度」。</li>
+        <li><strong>省墨又好玩：</strong>選擇「黑白著色」風格時，原本的配色差異會自動轉成網點／條紋／空實心對比，影印清楚，找完還能當成著色畫使用！</li>
+        <li><strong>善用「上下對照」與「左右對照」：</strong>覺得左右掃視眼睛容易累的人，推薦「上下對照（A4直式）」；用平板或投影機帶領團體時，「左右對照（A4橫式）」更寬敞清楚。</li>
+        <li><strong>分組競賽更好玩：</strong>點「換一張」可產生不同組差異，同一張圖也能在「做成一本」設定 2～3 種版本，不怕大家彼此偷看答案。</li>
+        <li><strong>解答頁用法：</strong>解答會以紅色圓圈與數字 ①～⑩（或 ⑳）標示並附上說明文字，方便帶領者口頭提示「看看右上角喔！」</li>
+      </ol>
+    </details>
+
+    <footer class="foot">
+      <p>
+        <strong>雙圖找不同</strong>・紙本找不同生成器｜全站採純前端即時向量繪製（SVG），無須上傳資料，可自由用於課堂教學、長輩據點、親子遊戲與社區活動。
+      </p>
+    </footer>
+  </div>
+
+  <!-- Full-screen Booklet Preview Modal -->
+  <div id="all" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="all-title">
+    <div class="modal-head">
+      <h2 id="all-title">預覽整本</h2>
+      <div class="modal-actions">
+        <button id="modal-print" class="btn primary sm" type="button">列印整本</button>
+        <button id="modal-pdf" class="btn sm" type="button">下載 PDF</button>
+        <button id="modal-ppt" class="btn sm" type="button">下載 PPT</button>
+        <button id="modal-close" class="btn ghost sm" type="button">關閉</button>
+      </div>
+    </div>
+    <div id="all-grid" class="all-grid"></div>
+  </div>
+
+  <!-- Print Area -->
+  <div id="print" aria-hidden="true"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optional CDN libs for PDF & PPT export (graceful fallback if offline) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <!-- App scripts (classic scripts so it also works directly via file://) -->
+  <script src="js/core.js"></script>
+  <script src="js/scenes/festivals.js"></script>
+  <script src="js/scenes/life.js"></script>
+  <script src="js/scenes/cartoon.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
